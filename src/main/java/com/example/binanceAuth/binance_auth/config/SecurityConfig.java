@@ -85,13 +85,13 @@ public class SecurityConfig {
                 // ✅ Public endpoints
                 .requestMatchers(
                     "/auth/mfa/verify",
-                    "/auth/mfa/resend"
+                    "/auth/mfa/resend",
+                    "/auth/register"
                 ).hasRole("USER")                
                 .requestMatchers(
                         "/auth/health",
-                        "/auth/register",
                         "/actuator/health"
-                    ).permitAll()
+                    ).hasRole("ADMIN")
                 .requestMatchers("/auth/public/**").permitAll()
                 // ✅ Protected endpoints
                 .anyRequest().authenticated()

@@ -51,6 +51,7 @@ public class AuthController {
         
         try {
             String email = oidcUser.getEmail();
+            String token = oidcUser.getIdToken().getTokenValue();
             String ip = request.getRemoteAddr();
             
             // ✅ Check rate limit
@@ -76,14 +77,6 @@ public class AuthController {
                 );
                 return ResponseEntity.ok(ApiResponse.success("MFA verification required", mfaChallenge));
             }
-
-            // ✅ Generate JWT token
-            String token = tokenService.generateToken(
-                userInfo.getId(),
-                userInfo.getEmail(),
-                userInfo.getUsername(),
-                userInfo.getRoles()
-            );
 
             // ✅ Create session in Redis
             UserSession session = UserSession.builder()
