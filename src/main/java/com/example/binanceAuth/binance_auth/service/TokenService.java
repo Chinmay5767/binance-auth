@@ -53,28 +53,28 @@ public class TokenService {
     /**
      * Generate both Access and Refresh tokens with DeviceInfo
      */
-    public TokenPair generateTokens(AuthUserEntity user, DeviceInfo deviceInfo) {
-        log.debug("Generating tokens for user: {}", user.getEmailId());
-        
-        String accessToken = generateAccessToken(user, deviceInfo);
-        String refreshToken = generateRefreshToken(user, deviceInfo);
-        
-        storeRefreshToken(refreshToken, user, deviceInfo);
-        
-        return TokenPair.builder()
-            .accessToken(accessToken)
-            .refreshToken(refreshToken)
-            .accessTokenExpiry(System.currentTimeMillis() + accessTokenExpiration)
-            .refreshTokenExpiry(System.currentTimeMillis() + refreshTokenExpiration)
-            .expiresIn(accessTokenExpiration / 1000)
-            .tokenType("Bearer")
-            .userId(user.getUserId())
-            .username(user.getUsername())
-            .email(user.getEmailId())
-            .roles(user.getRoles())
-            .deviceId(deviceInfo != null ? deviceInfo.getDeviceId() : null)
-            .build();
-    }
+//    public TokenPair generateTokens(AuthUserEntity user, DeviceInfo deviceInfo) {
+//        log.debug("Generating tokens for user: {}", user.getEmailId());
+//        
+//        String accessToken = generateAccessToken(user, deviceInfo);
+//        String refreshToken = generateRefreshToken(user, deviceInfo);
+//        
+//        storeRefreshToken(refreshToken, user, deviceInfo);
+//        
+//        return TokenPair.builder()
+//            .accessToken(accessToken)
+//            .refreshToken(refreshToken)
+//            .accessTokenExpiry(System.currentTimeMillis() + accessTokenExpiration)
+//            .refreshTokenExpiry(System.currentTimeMillis() + refreshTokenExpiration)
+//            .expiresIn(accessTokenExpiration / 1000)
+//            .tokenType("Bearer")
+//            .userId(user.getUserId())
+//            .username(user.getUsername())
+//            .email(user.getEmailId())
+//            .roles(user.getRoles())
+//            .deviceId(deviceInfo != null ? deviceInfo.getDeviceId() : null)
+//            .build();
+//    }
 
     // ═══════════════════════════════════════════════════════════════
     // 2. ACCESS TOKEN GENERATION (Overloaded Methods)
@@ -203,31 +203,31 @@ public class TokenService {
     // 6. REFRESH TOKENS
     // ═══════════════════════════════════════════════════════════════
 
-    public TokenPair refreshTokens(String refreshToken, String deviceId) {
-        log.debug("Refreshing tokens");
-        
-        Claims claims = validateRefreshToken(refreshToken);
-        Long userId = Long.parseLong(claims.getSubject());
-        String storedDeviceId = claims.get("deviceId", String.class);
-        
-        String key = "refresh:token:" + refreshToken;
-        if (!Boolean.TRUE.equals(redisTemplate.hasKey(key))) {
-            throw new RuntimeException("Invalid refresh token");
-        }
-        
-        AuthUserEntity user = authUserRepo.findById(userId)
-            .orElseThrow(() -> new RuntimeException("User not found"));
-        
-        redisTemplate.delete(key);
-        String userKey = "user:" + userId + ":refresh_tokens";
-        redisTemplate.opsForSet().remove(userKey, refreshToken);
-        
-        DeviceInfo deviceInfo = DeviceInfo.builder()
-            .deviceId(storedDeviceId != null ? storedDeviceId : deviceId)
-            .build();
-        
-        return generateTokens(user, deviceInfo);
-    }
+//    public TokenPair refreshTokens(String refreshToken, String deviceId) {
+//        log.debug("Refreshing tokens");
+//        
+//        Claims claims = validateRefreshToken(refreshToken);
+//        Long userId = Long.parseLong(claims.getSubject());
+//        String storedDeviceId = claims.get("deviceId", String.class);
+//        
+//        String key = "refresh:token:" + refreshToken;
+//        if (!Boolean.TRUE.equals(redisTemplate.hasKey(key))) {
+//            throw new RuntimeException("Invalid refresh token");
+//        }
+//        
+//        AuthUserEntity user = authUserRepo.findById(userId)
+//            .orElseThrow(() -> new RuntimeException("User not found"));
+//        
+//        redisTemplate.delete(key);
+//        String userKey = "user:" + userId + ":refresh_tokens";
+//        redisTemplate.opsForSet().remove(userKey, refreshToken);
+//        
+//        DeviceInfo deviceInfo = DeviceInfo.builder()
+//            .deviceId(storedDeviceId != null ? storedDeviceId : deviceId)
+//            .build();
+//        
+//        return generateTokens(user, deviceInfo);
+//    }
 
     // ═══════════════════════════════════════════════════════════════
     // 7. VALIDATE REFRESH TOKEN

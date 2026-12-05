@@ -37,7 +37,7 @@ import java.util.stream.Collectors;
 public class KeycloakAuthService {
 
     // Keycloak Configuration
-    @Value("${spring.security.oauth2.client.provider.keycloak.issuer-uri}")
+    @Value("${app.keycloak.issuer-uri}")
     private String issuerUri;
 
     @Value("${spring.security.oauth2.client.registration.keycloak.client-id}")
